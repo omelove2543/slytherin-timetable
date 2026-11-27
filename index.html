@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slythrin Academics Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1713;--panel:#14251e;--panel2:#1b3027;--line:#30483b;--text:#edf4ee;--muted:#a8b9ac;--gold:#c9ad70;--green:#397451}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b382a,#0c1713 65%);color:var(--text);font-family:Prompt,sans-serif;min-height:100vh}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}.hero{padding:28px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#183b2b,#253d2e);margin-bottom:18px}.eyebrow{font-size:11px;letter-spacing:2px;color:#d4c18f}.hero h1{font-size:clamp(24px,5vw,38px);margin:8px 0}.muted{color:var(--muted)}.panel{background:#14251eeb;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.toolbar,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar{justify-content:space-between}.years{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px}.btn,button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 14px;font:inherit;cursor:pointer}.btn.active,.primary{background:var(--green);border-color:#548b68}.danger{border-color:#875454;color:#ffc6c6}.year{padding:10px 4px}.field{background:#0e1c16;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;width:100%}label{font-size:13px;color:var(--muted);display:block;margin:8px 0 5px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.day{border:1px solid var(--line);border-radius:12px;padding:12px;background:#102019}.lesson{border-left:3px solid var(--gold);background:#1a3025;padding:11px;border-radius:8px;margin-top:9px;font-size:13px}.lesson strong{display:block;font-size:15px}.small{font-size:12px;color:var(--muted);margin-top:4px}.hidden{display:none!important}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.full{grid-column:1/-1}.notice{padding:12px;border-radius:10px;background:#233a2d;color:#d7e8db;font-size:13px}.right{margin-left:auto}.empty{text-align:center;color:var(--muted);padding:25px}.status{font-size:12px;color:var(--muted)}.section-title{font-weight:600;font-size:18px}a{color:#d8c28e}@media(max-width:600px){.years{grid-template-columns:repeat(4,1fr)}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:20px}}
+</style>
+</head>
+<body><main>
+<header class="hero"><div class="eyebrow">SCHOOL OF WITCHCRAFT & WIZARDRY</div><h1>✦ Slythrin Academics Timetable</h1><div class="muted">ตารางเรียนออนไลน์ · Year 1 — Year 7</div></header>
+<section class="panel">
+ <div class="toolbar"><div><div class="section-title">เลือกชั้นปี</div><div class="muted" style="font-size:12px">เลือกชั้นปีเพื่อดูตารางเรียน</div></div><span id="connection" class="status">กำลังตรวจสอบการเชื่อมต่อ…</span></div>
+ <div class="years" id="years"></div>
+</section>
+<section class="panel">
+ <div class="toolbar"><div><div class="section-title" id="yearTitle">Year 1</div><div class="muted" style="font-size:12px">ตารางเรียนประจำสัปดาห์</div></div><div class="row"><button id="loginOpen">เข้าสู่ระบบแอดมิน</button><button id="logout" class="hidden">ออกจากระบบ</button></div></div>
+ <div class="row" style="margin:14px 0"><select id="dayFilter" class="field" style="max-width:190px"><option value="">ทุกวัน</option></select><input id="search" class="field" style="max-width:330px" placeholder="ค้นหาวิชา / อาจารย์ / สถานที่"></div>
+ <div id="schedule" class="grid"></div>
+</section>
+<section id="adminPanel" class="panel hidden">
+ <div class="toolbar"><div><div class="section-title">จัดการรายวิชา</div><div class="muted" style="font-size:12px">เฉพาะบัญชีที่ได้รับสิทธิ์แอดมิน</div></div><button class="primary" id="add">＋ เพิ่มวิชา</button></div>
+ <div id="editor" class="hidden" style="margin-top:15px">
+ <form id="lessonForm"><div class="formgrid">
+ <div><label>ชื่อวิชา *</label><input id="subject" class="field" required></div>
+ <div><label>ชั้นปี *</label><select id="formYear" class="field"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option><option value="7">Year 7</option></select></div>
+ <div><label>วันเรียน *</label><select id="day" class="field"></select></div>
+ <div><label>เวลาเริ่ม *</label><input id="start" class="field" type="time" required value="09:00"></div>
+ <div><label>เวลาสิ้นสุด *</label><input id="end" class="field" type="time" required value="10:00"></div>
+ <div><label>สถานที่ *</label><input id="location" class="field" required></div>
+ <div><label>อาจารย์ผู้สอน *</label><input id="teacher" class="field" required></div>
+ <div class="full"><label>รายละเอียดเพิ่มเติม</label><input id="note" class="field"></div>
+ </div><div class="row" style="margin-top:14px"><button class="primary" type="submit">บันทึกข้อมูล</button><button type="button" id="cancel">ยกเลิก</button><span id="formStatus" class="status"></span></div></form>
+ </div><div id="adminRecords"></div>
+</section>
+<section class="panel"><div class="section-title">เข้าสู่ระบบผู้ดูแล</div><div id="loginBox" class="hidden" style="max-width:440px;margin-top:12px">
+ <form id="loginForm"><label>อีเมล</label><input id="email" class="field" type="email" required autocomplete="username"><label>รหัสผ่าน</label><input id="password" class="field" type="password" required autocomplete="current-password"><div class="row" style="margin-top:12px"><button class="primary">เข้าสู่ระบบ</button><button type="button" id="loginCancel">ปิด</button></div><p id="loginStatus" class="status"></p></form></div><div id="loginHint" class="muted" style="font-size:13px">นักเรียนสามารถดูตารางเรียนได้โดยไม่ต้องเข้าสู่ระบบ</div></section>
+<footer class="status" style="text-align:center;margin-top:20px">Slythrin Academics · Shared academic records</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(()=>{
+const days=['วันจันทร์','วันอังคาร','วันพุธ','วันพฤหัสบดี','วันศุกร์','วันเสาร์','วันอาทิตย์'];
+const $=id=>document.getElementById(id);let sb=null,lessons=[],year=1,admin=false,editId=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function initDays(){days.forEach(d=>{ $('day').add(new Option(d,d));$('dayFilter').add(new Option(d,d));});}
+function renderYears(){$('years').innerHTML=Array.from({length:7},(_,i)=>`<button class="year ${year===i+1?'active':''}" data-year="${i+1}">Year ${i+1}</button>`).join('');document.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{year=+b.dataset.year;render();});}
+function render(){
+ renderYears();$('yearTitle').textContent='Year '+year;
+ const q=$('search').value.toLowerCase(),day=$('dayFilter').value;
+ let list=lessons.filter(x=>+x.year===year&&(!day||x.day===day)&&(!q||[x.subject,x.teacher,x.location,x.note].join(' ').toLowerCase().includes(q)));
+ list.sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time)));
+ const shown=days.filter(d=>!day||d===day);
+ $('schedule').innerHTML=shown.map(d=>{let rows=list.filter(x=>x.day===d);return `<div class="day"><b>${d}</b><span class="small"> · ${rows.length} วิชา</span>${rows.length?rows.map(x=>`<div class="lesson"><strong>${esc(x.subject)}</strong><div>${esc(String(x.start_time).slice(0,5))} – ${esc(String(x.end_time).slice(0,5))}</div><div class="small">⌖ ${esc(x.location)}</div><div class="small">อาจารย์: ${esc(x.teacher)}</div>${x.note?`<div class="small">${esc(x.note)}</div>`:''}</div>`).join(''):'<div class="empty">ไม่มีรายวิชา</div>'}</div>`}).join('');
+ $('adminRecords').innerHTML=admin?(lessons.filter(x=>+x.year===year).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(x=>`<div class="lesson"><strong>${esc(x.subject)} · ${esc(x.day)}</strong><div class="small">${esc(String(x.start_time).slice(0,5))}–${esc(String(x.end_time).slice(0,5))} · ${esc(x.location)} · ${esc(x.teacher)}</div><div class="row" style="margin-top:8px"><button data-edit="${x.id}">แก้ไข</button><button class="danger" data-delete="${x.id}">ลบ</button></div></div>`).join('')||'<div class="empty">ยังไม่มีรายวิชาในชั้นปีนี้</div>'):'';
+ document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>remove(b.dataset.delete));
+}
+async function load(){if(!sb)return;const {data,error}=await sb.from('lessons').select('*').order('start_time');if(error){$('connection').textContent='โหลดข้อมูลไม่สำเร็จ';console.error(error);return;}lessons=data||[];$('connection').textContent='เชื่อมต่อฐานข้อมูลแล้ว';render();}
+async function checkAdmin(){admin=false;const {data:{user}}=await sb.auth.getUser();if(user){const {data,error}=await sb.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();admin=!!data&&!error;}$('adminPanel').classList.toggle('hidden',!admin);$('logout').classList.toggle('hidden',!user);$('loginOpen').classList.toggle('hidden',!!user);$('loginHint').textContent=user?(admin?'เข้าสู่ระบบแล้ว · สิทธิ์ผู้ดูแลระบบ': 'บัญชีนี้ยังไม่มีสิทธิ์แอดมิน'):'นักเรียนสามารถดูตารางเรียนได้โดยไม่ต้องเข้าสู่ระบบ';render();}
+function resetForm(){$('lessonForm').reset();$('formYear').value=year;$('start').value='09:00';$('end').value='10:00';editId=null;$('editor').classList.add('hidden');}
+function edit(id){const x=lessons.find(a=>String(a.id)===String(id));if(!x)return;editId=id;$('subject').value=x.subject;$('formYear').value=x.year;$('day').value=x.day;$('start').value=String(x.start_time).slice(0,5);$('end').value=String(x.end_time).slice(0,5);$('location').value=x.location;$('teacher').value=x.teacher;$('note').value=x.note||'';$('editor').classList.remove('hidden');}
+async function remove(id){if(!confirm('ยืนยันลบรายวิชานี้?'))return;const {error}=await sb.from('lessons').delete().eq('id',id);if(error)alert(error.message);else await load();}
+$('loginOpen').onclick=()=>$('loginBox').classList.remove('hidden');$('loginCancel').onclick=()=>$('loginBox').classList.add('hidden');
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginStatus').textContent='กำลังเข้าสู่ระบบ…';const {error}=await sb.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginStatus').textContent=error?error.message:'เข้าสู่ระบบสำเร็จ';if(!error){$('loginBox').classList.add('hidden');await checkAdmin();}};
+$('logout').onclick=async()=>{await sb.auth.signOut();await checkAdmin();};
+$('add').onclick=()=>{$('formYear').value=year;$('editor').classList.remove('hidden');};
+$('cancel').onclick=resetForm;
+$('lessonForm').onsubmit=async e=>{e.preventDefault();if(!admin)return alert('ไม่มีสิทธิ์แอดมิน');let v={year:+$('formYear').value,subject:$('subject').value.trim(),day:$('day').value,start_time:$('start').value,end_time:$('end').value,location:$('location').value.trim(),teacher:$('teacher').value.trim(),note:$('note').value.trim()};if(v.end_time<=v.start_time)return alert('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');$('formStatus').textContent='กำลังบันทึก…';let result=editId?await sb.from('lessons').update(v).eq('id',editId):await sb.from('lessons').insert(v);if(result.error){$('formStatus').textContent=result.error.message;return;}year=v.year;resetForm();await load();};
+$('search').oninput=render;$('dayFilter').onchange=render;
+initDays();renderYears();
+if(!window.supabase||!window.APP_CONFIG||!APP_CONFIG.url||!APP_CONFIG.key){$('connection').textContent='รอตั้งค่า config.js';return;}
+sb=window.supabase.createClient(APP_CONFIG.url,APP_CONFIG.key);
+(async()=>{await load();await checkAdmin();sb.channel('lessons-changes').on('postgres_changes',{event:'*',schema:'public',table:'lessons'},load).subscribe();sb.auth.onAuthStateChange(()=>setTimeout(checkAdmin,0));})();
+})();
+</script></body></html>
